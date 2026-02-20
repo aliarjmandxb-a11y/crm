@@ -5,46 +5,17 @@
   <title>Customer Information Form</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      max-width: 500px;
-      margin: 0 auto;
-      padding: 16px;
-      background: #f5f5f5;
-    }
-    h1 {
-      text-align: center;
-    }
-    form {
-      background: #fff;
-      padding: 16px;
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-    }
-    label {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 14px;
-    }
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 4px;
-      margin-bottom: 12px;
-      border-radius: 4px;
-      border: 1px solid #ccc;
-      box-sizing: border-box;
-    }
-    button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 4px;
-      background: #0078d4;
-      color: #fff;
-      cursor: pointer;
-      font-size: 14px;
-      width: 100%;
-    }
+    body { font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; padding: 18px; background: #f5f7fb; }
+    h1 { text-align: center; margin-bottom: 12px; }
+    form { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    label { display:block; margin-bottom:8px; font-size:14px; }
+    input { width:100%; padding:10px; margin-top:6px; margin-bottom:12px; border-radius:6px; border:1px solid #d0d7de; box-sizing:border-box; }
+    button { padding:10px 14px; border:none; border-radius:6px; background:#0078d4; color:#fff; cursor:pointer; font-size:14px; }
+    .row { display:flex; gap:8px; }
+    .small { font-size:13px; color:#555; margin-top:8px; }
+    .link-tools { display:flex; gap:8px; margin-top:10px; }
+    .muted { color:#666; font-size:13px; }
+    pre { background:#f0f3f7; padding:10px; border-radius:6px; overflow:auto; }
   </style>
 </head>
 <body>
@@ -52,35 +23,121 @@
   <h1>Customer Information</h1>
 
   <form id="customerForm">
-    <label>
-      First Name
+    <label>First Name
       <input type="text" id="firstName" required>
     </label>
 
-    <label>
-      Last Name
+    <label>Last Name
       <input type="text" id="lastName" required>
     </label>
 
-    <label>
-      Phone Number
+    <label>Phone Number
       <input type="tel" id="phone" required>
     </label>
 
-    <label>
-      Email
+    <label>Email
       <input type="email" id="email">
     </label>
 
-    <button type="submit">Submit</button>
+    <div class="row">
+      <button type="submit">Submit</button>
+      <button type="button" id="copyLink" style="background:#28a745">Copy Form Link</button>
+    </div>
+
+    <div class="small muted">If you received a link from a staff member, some fields may be pre-filled.</div>
   </form>
 
+  <h2 style="margin-top:18px">Submission preview</h2>
+  <div id="preview" class="card" style="background:#fff;padding:12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+    <div class="muted">No submissions yet.</div>
+  </div>
+
   <script>
-    document.getElementById('customerForm').addEventListener('submit', function (e) {
+    // Utility: read URL params
+    function getParam(name) {
+      const params = new URLSearchParams(window.location.search);
+      return params.get(name) || '';
+    }
+
+    // Prefill fields from URL params if present
+    document.getElementById('firstName').value = decodeURIComponent(getParam('first') || '');
+    document.getElementById('lastName').value = decodeURIComponent(getParam('last') || '');
+    document.getElementById('phone').value = decodeURIComponent(getParam('phone') || '');
+    document.getElementById('email').value = decodeURIComponent(getParam('email') || '');
+
+    const STORAGE_KEY = 'customer_form_submissions';
+
+    function loadSubmissions() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function saveSubmission(obj) {
+      const arr = loadSubmissions();
+      arr.push(obj);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    function renderPreview() {
+      const arr = loadSubmissions();
+      const preview = document.getElementById('preview');
+      if (!arr.length) {
+        preview.innerHTML = '<div class="muted">No submissions yet.</div>';
+        return;
+      }
+      const last = arr[arr.length - 1];
+      preview.innerHTML = `
+        <strong>Last submission</strong>
+        <pre>${JSON.stringify(last, null, 2)}</pre>
+        <div class="small">Total saved submissions: ${arr.length}</div>
+      `;
+    }
+
+    document.getElementById('customerForm').addEventListener('submit', function(e) {
       e.preventDefault();
-      alert('Your information has been submitted. Thank you.');
-      this.reset();
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      if (!firstName || !lastName || !phone) {
+        alert('First name, last name and phone are required.');
+        return;
+      }
+
+      const submission = {
+        firstName, lastName, phone, email,
+        submittedAt: new Date().toISOString(),
+        sourceUrl: window.location.href
+      };
+
+      // Save locally (will be used later to import into CRM)
+      saveSubmission(submission);
+      renderPreview();
+
+      // Friendly confirmation
+      alert('Thank you — your information has been submitted.');
+
+      // Reset only non-prefilled fields
+      const urlPhone = getParam('phone');
+      if (!urlPhone) document.getElementById('phone').value = '';
+      document.getElementById('email').value = '';
+      if (!getParam('first')) document.getElementById('firstName').value = '';
+      if (!getParam('last')) document.getElementById('lastName').value = '';
     });
+
+    // Copy link button: copies current form URL (useful for staff to share)
+    document.getElementById('copyLink').addEventListener('click', function() {
+      const base = window.location.origin + window.location.pathname;
+      navigator.clipboard.writeText(base).then(() => {
+        alert('Form link copied to clipboard.');
+      }).catch(() => {
+        prompt('Copy this link:', base);
+      });
+    });
+
+    // Initial render
+    renderPreview();
   </script>
 
 </body>
