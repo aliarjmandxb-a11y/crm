@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Information Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 16px;
+      background: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 4px;
+      background: #0078d4;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Customer Information</h1>
+
+  <form id="customerForm">
+    <label>
+      First Name
+      <input type="text" id="firstName" required>
+    </label>
+
+    <label>
+      Last Name
+      <input type="text" id="lastName" required>
+    </label>
+
+    <label>
+      Phone Number
+      <input type="tel" id="phone" required>
+    </label>
+
+    <label>
+      Email
+      <input type="email" id="email">
+    </label>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <script>
+    document.getElementById('customerForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      alert('Your information has been submitted. Thank you.');
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>
